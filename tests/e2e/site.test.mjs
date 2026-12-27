@@ -20,12 +20,12 @@ before(async () => {
   server = http.createServer((request, response) => {
     let name = decodeURIComponent(new URL(request.url, 'http://x').pathname);
     if (name.endsWith('/')) name += 'index.html';
-    const file = path.join(out, name.replace(/^\/Clauding\//, ''));
-    if (!name.startsWith('/Clauding/') || !file.startsWith(out) || !fs.existsSync(file)) return response.writeHead(404).end();
+    const file = path.join(out, name.replace(/^\/Grooves\//, ''));
+    if (!name.startsWith('/Grooves/') || !file.startsWith(out) || !fs.existsSync(file)) return response.writeHead(404).end();
     response.writeHead(200, { 'content-type': MIME[file.split('.').pop()] ?? 'text/plain' }).end(fs.readFileSync(file));
   });
   await new Promise((resolve) => server.listen(0, resolve));
-  url = `http://localhost:${server.address().port}/Clauding/`;
+  url = `http://localhost:${server.address().port}/Grooves/`;
   browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
 });
 after(async () => {

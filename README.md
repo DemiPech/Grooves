@@ -6,13 +6,13 @@ fonctionne hors ligne et ne demande aucune permission.
 
 ## Installer sur le téléphone
 
-1. Ouvrir la release `groove-apk-latest` du dépôt.
+1. Ouvrir la [dernière version](https://github.com/DemiPech/Grooves/releases/tag/groove-apk-latest).
 2. Télécharger `groove.apk` et l'ouvrir (Android demande d'autoriser l'installation la
    première fois).
 
-Chaque push qui touche `groove/` relance les tests, recompile l'APK (workflow `APK Grooves`)
-et remplace le fichier de la release. La clé de signature est versionnée : une mise à jour
-s'installe par-dessus l'ancienne et garde les grooves.
+Chaque push sur `main` relance les tests, recompile l'APK (workflow `Grooves`) et remplace
+le fichier de la release. La clé de signature est versionnée : une mise à jour s'installe
+par-dessus l'ancienne et garde les grooves.
 
 ## Écrire
 
@@ -41,7 +41,7 @@ mesure, accélération progressive, mesures muettes, swing, tempo tapé.
 
 ## Sur ordinateur
 
-La même app dans un navigateur : <https://demipech.github.io/Clauding/>. Elle s'installe depuis
+La même app dans un navigateur : <https://demipech.github.io/Grooves/>. Elle s'installe depuis
 Chrome ou Edge et marche hors ligne. Raccourcis clavier dans le menu ⋯ ; clic droit sur une
 case pour choisir la frappe.
 
