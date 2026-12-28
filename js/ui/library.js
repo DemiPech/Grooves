@@ -6,6 +6,7 @@ import { openDocument } from '../bridge.js';
 import { $, closeSheet, h, icon, openMenu, openSheet, toast } from './dom.js';
 import { session, store } from './session.js';
 import { saveBackup, shareMenu } from './share.js';
+import { syncSheet, syncStatus } from './sync.js';
 
 let player;
 let tab = 'mine';
@@ -332,6 +333,7 @@ export function setupLibrary(p) {
   $('#library-back').onclick = hideLibrary;
   $('#library-more').onclick = () =>
     openMenu('Bibliothèque', [
+      ['Synchronisation', syncSheet, { id: 'lib-sync', detail: syncStatus() }],
       ['Importer un lien Groove Scribe', linkSheet, { id: 'lib-link' }],
       store.grooves.length && ['Sauvegarder dans un fichier', () => saveBackup(store.backup()), { id: 'lib-backup', detail: `${store.grooves.length} groove${store.grooves.length > 1 ? 's' : ''}` }],
       ['Restaurer une sauvegarde', restoreBackup, { id: 'lib-restore', detail: 'Complète la bibliothèque, sans rien effacer' }],
