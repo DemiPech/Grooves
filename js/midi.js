@@ -1,4 +1,7 @@
-/** Export MIDI : un fichier standard (format 0), percussions General MIDI sur le canal 10. */
+/**
+ * Export MIDI : un fichier standard (format 0), percussions sur le canal 10. Deux cibles :
+ * General MIDI, lisible partout, et Superior Drummer 3.
+ */
 import { measureTicks } from './model.js';
 import { notesAt, tickStretch } from './timing.js';
 
@@ -25,6 +28,32 @@ const GM = {
   k: { o: [[36, NORMAL + 10]], x: [[44, NORMAL]], X: [[36, NORMAL + 10], [44, NORMAL]] },
 };
 
+/**
+ * Superior Drummer 3, mapping d'origine : [note, velocite, decalage en millisecondes].
+ * Charley accentue sur le bord (22), china en 52. Flas et ras sont joues coup par coup,
+ * a vitesse de main quel que soit le tempo : tous les kits n'ont pas les frappes toutes
+ * faites. Le clic n'est pas de la batterie : il est laisse de cote.
+ */
+const SD3 = {
+  hh: {
+    x: [[42, 86]], X: [[22, 116]], o: [[46, 100]], '+': [[42, 86]], r: [[51, 92]], b: [[53, 104]],
+    c: [[49, 118]], s: [[52, 116]], m: [[56, 100]], n: [], N: [],
+  },
+  t1: { o: [[48, 110]] },
+  t2: { o: [[47, 110]] },
+  t3: { o: [[45, 110]] },
+  t4: { o: [[43, 112]] },
+  s: {
+    o: [[38, 102]], O: [[38, 123]], g: [[38, 30]], x: [[37, 96]],
+    f: [[38, 48, -32], [38, 120]],
+    d: [[38, 40, -58], [38, 46, -29], [38, 106]],
+    b: [[38, 84], [38, 58, 32], [38, 46, 64], [38, 36, 96]],
+  },
+  k: { o: [[36, 114]], x: [[44, 84]], X: [[36, 114], [44, 84]] },
+};
+/** D'un coup a l'autre, la main ne frappe jamais tout a fait pareil. */
+const HAND = [0, -5, 2, -3];
+
 function varLength(value) {
   const bytes = [value & 0x7f];
   while ((value >>= 7)) bytes.unshift((value & 0x7f) | 0x80);
@@ -34,16 +63,26 @@ function varLength(value) {
 const u16 = (v) => [(v >> 8) & 255, v & 255];
 const u32 = (v) => [...u16(v >>> 16), ...u16(v & 0xffff)];
 
-/** @returns {Uint8Array} */
-export function grooveToMidi(g) {
+/**
+ * @param {'gm' | 'sd3'} target
+ * @returns {Uint8Array}
+ */
+export function grooveToMidi(g, target = 'gm') {
+  const sd3 = target === 'sd3';
+  const total = (g.measures.length * measureTicks(g) * PPQ) / 24;
+  const hits = {}; // piste -> frappes deja ecrites
   const events = []; // [instant, ordre, octets]
   let now = 0;
   g.measures.forEach((_, m) => {
     for (let tick = 0; tick < measureTicks(g); tick++) {
       for (const [lane, char] of notesAt(g, m, tick) ?? []) {
-        for (const [note, velocity, shift = 0] of GM[lane][char]) {
-          const at = Math.max(0, Math.round(now + shift));
-          events.push([at, 1, [0x99, note, velocity]], [at + 24, 0, [0x89, note, 0]]);
+        const hand = sd3 ? HAND[(hits[lane] = (hits[lane] ?? -1) + 1) % HAND.length] : 0;
+        for (const [note, force, shift = 0] of (sd3 ? SD3 : GM)[lane][char]) {
+          const velocity = force + hand;
+          let at = Math.round(now + (sd3 ? (shift / 60000) * g.tempo * PPQ : shift));
+          // La petite note d'un fla sur le premier temps : a la fin, donc juste avant le tour suivant.
+          if (at < 0) at = sd3 ? at + total : 0;
+          events.push([at, 1, [0x99, note, velocity]], [Math.min(at + 24, total), 0, [0x89, note, 0]]);
         }
       }
       now += (PPQ / 24) * tickStretch(g, tick);

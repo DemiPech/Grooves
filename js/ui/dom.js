@@ -23,6 +23,8 @@ const ICONS = {
   save: '<path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z"/>',
   more: '<g fill="currentColor" stroke="none"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></g>',
   back: '<path d="M15 5l-7 7 7 7"/>',
+  fold: '<path d="m6 15 6-6 6 6"/>',
+  unfold: '<path d="m6 9 6 6 6-6"/>',
   minus: '<path d="M6 12h12"/>',
   plus: '<path d="M12 6v12M6 12h12"/>',
   play: '<path d="M8 5.5v13l11-6.5z" fill="currentColor"/>',

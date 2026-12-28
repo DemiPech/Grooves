@@ -369,7 +369,9 @@ export function engrave(g, { width, title = false } = {}) {
     const hits = areas
       .map(([i, ax, w]) => `<rect class="area" data-m="${i}" x="${r(ax)}" y="${r(top)}" width="${r(w)}" height="${r(height)}" rx="4" fill="none"/>`)
       .join('');
-    out.push(`<g transform="translate(0 ${r(y - top + 2)})">${hits}${staff}${head}${body.join('')}</g>`);
+    line.y = y;
+    line.height = height;
+    out.push(`<g class="system" transform="translate(0 ${r(y - top + 2)})">${hits}${staff}${head}${body.join('')}</g>`);
     y += height;
   });
 
@@ -385,5 +387,5 @@ export function engrave(g, { width, title = false } = {}) {
   const svg =
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${r(total)} ${height}" width="${r(total)}" height="${height}" ` +
     `fill="currentColor" font-family="sans-serif" role="img" aria-label="Partition">${out.join('')}</svg>`;
-  return { svg, width: total, height };
+  return { svg, width: total, height, lines };
 }

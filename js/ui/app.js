@@ -106,7 +106,7 @@ function kitMenu() {
 
 function moreMenu() {
   openMenu(session.groove.title || 'Nouveau groove', [
-    ['Partager ou exporter', () => shareMenu(session.groove), { id: 'menu-share' }],
+    ['Partager ou exporter', () => shareMenu(session.groove, player), { id: 'menu-share' }],
     ['Sons de batterie', kitMenu, { id: 'menu-kit', detail: KIT_CHOICES.find(([id]) => id === kitName())[1] }],
     ['Titre, tags et notes', () => detailsSheet(session.groove, 'Titre, tags et notes', 'Valider', (fields) => session.edit((g) => Object.assign(g, fields))), { id: 'menu-details' }],
     ['Enregistrer une copie', saveCopy, { id: 'menu-copy' }],

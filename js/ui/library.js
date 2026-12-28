@@ -182,7 +182,7 @@ function itemMenu(g) {
       const { created, ...copy } = structuredClone(g);
       write(store.save({ ...copy, id: newId(), title: `${g.title} (copie)`, fav: false }));
     }, { id: 'item-duplicate' }],
-    ['Partager ou exporter', () => shareMenu(g), { id: 'item-share' }],
+    ['Partager ou exporter', () => shareMenu(g, player), { id: 'item-share' }],
     ['Supprimer', () => {
       const undo = store.remove(g.id);
       if (!undo) return toast('Échec de la suppression');

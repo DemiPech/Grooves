@@ -148,7 +148,7 @@ main {
   flex: none;
   max-height: 29vh;
   margin: 0 8px;
-  padding: 8px 12px 4px;
+  padding: 8px 12px 14px;
   overflow: hidden auto;
   background: var(--paper);
   color: var(--ink);
@@ -159,6 +159,38 @@ main {
   display: block;
   width: 100%;
   height: auto;
+}
+
+#score.folded {
+  max-height: none;
+  overflow: hidden;
+}
+
+/* A cheval sur le bord bas de la partition. La zone a toucher deborde vers le haut, pas sur la grille. */
+#score-fold {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  display: grid;
+  place-items: center;
+  align-self: center;
+  width: 52px;
+  height: 26px;
+  margin: -14px 0 0;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--raised);
+}
+
+#score-fold::before {
+  content: '';
+  position: absolute;
+  inset: -20px -6px 0;
+}
+
+#score-fold svg {
+  width: 20px;
+  height: 20px;
 }
 
 #score .area.current {
@@ -926,6 +958,7 @@ input[type='range'] {
 
 @media (hover: hover) and (pointer: fine) {
   .icon-btn:hover,
+  #score-fold:hover,
   .menu button:hover {
     background: var(--cell-beat);
   }
