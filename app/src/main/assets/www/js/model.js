@@ -176,6 +176,7 @@ export function normalize(raw) {
   };
   if (Number.isFinite(raw.created)) g.created = raw.created;
   if (Number.isFinite(raw.updated)) g.updated = raw.updated;
+  if (Number.isFinite(raw.changed)) g.changed = raw.changed;
   if (!divisionFits(g.div, g.beats, g.unit)) return null;
   const steps = stepsPerMeasure(g);
   g.measures = raw.measures.slice(0, MAX_MEASURES).map((m) =>

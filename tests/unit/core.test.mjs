@@ -347,3 +347,71 @@ test('MIDI pour Superior Drummer 3 : notes, longueur exacte et fla qui boucle', 
   assert.deepEqual([when(76), when(77)], [[], []]);
   assert.ok(notes.every(([, , velocity]) => velocity > 0 && velocity < 128));
 });
+
+globalThis.window ??= { AndroidApp: { readFile: () => null, writeFile: () => true } };
+const { Store, encodeLibrary, decodeLibrary } = await import(`${js}/store.js`);
+const { parseRepo } = await import(`${js}/sync.js`);
+const titled = (title) => ({ ...M.newGroove(), title });
+
+test('fusion : meme resultat dans les deux sens, dernier changement gagnant', () => {
+  const a = new Store();
+  const b = new Store();
+  const [kept, edited, removed] = ['Gardé', 'Changé', 'Supprimé'].map(titled);
+  for (const g of [kept, edited, removed]) a.save(g);
+  b.merge(a);
+  assert.equal(encodeLibrary(a), encodeLibrary(b));
+
+  a.save(titled('Ajouté sur A'));
+  a.remove(removed.id);
+  b.patch(removed.id, {}); // change sur B, mais avant la suppression
+  b.grooves.find((g) => g.id === removed.id).changed = a.deleted[removed.id] - 1;
+  b.save(titled('Ajouté sur B'));
+  a.patch(edited.id, { title: 'A' });
+  b.patch(edited.id, { title: 'B' });
+  b.grooves.find((g) => g.id === edited.id).changed = a.get(edited.id).changed + 5;
+
+  const before = decodeLibrary(encodeLibrary(a));
+  a.merge(b);
+  b.merge(before);
+  assert.equal(encodeLibrary(a), encodeLibrary(b));
+  assert.deepEqual(a.grooves.map((g) => g.title).sort(), ['Ajouté sur A', 'Ajouté sur B', 'B', 'Gardé']);
+  assert.deepEqual(a.merge(b), { ids: [], ok: true });
+});
+
+test('fusion : une suppression annulee ou restauree revient partout', () => {
+  const a = new Store();
+  const b = new Store();
+  const g = titled('Revenant');
+  a.save(g);
+  const backup = a.backup();
+  const undo = a.remove(g.id);
+  b.merge(a);
+  undo();
+  b.merge(a);
+  assert.ok(b.get(g.id));
+  b.remove(g.id);
+  a.merge(b);
+  assert.equal(a.get(g.id), null);
+  assert.equal(a.importBackup(backup).added, 1);
+  b.merge(a);
+  assert.ok(b.get(g.id));
+});
+
+test('fusion : a egalite, les deux appareils choisissent la meme version', () => {
+  const [a, b] = [new Store(), new Store()];
+  const g = { ...titled('Un'), updated: 5 };
+  a.grooves = [g];
+  b.grooves = [{ ...g, title: 'Deux' }];
+  const before = decodeLibrary(encodeLibrary(a));
+  a.merge(b);
+  b.merge(before);
+  assert.equal(encodeLibrary(a), encodeLibrary(b));
+});
+
+test('bibliotheque du depot : illisible ou plus recente, elle est reconnue ; nom du depot', () => {
+  assert.equal(decodeLibrary('{"app":"grooves","version":1,"grooves":[{"title":"abîmé"}]}'), null);
+  assert.equal(decodeLibrary('oups'), null);
+  assert.equal(decodeLibrary('{"app":"grooves","version":2,"grooves":[]}'), 'newer');
+  for (const text of ['moi/app-data', ' https://github.com/moi/app-data.git ', 'https://github.com/moi/app-data/']) assert.equal(parseRepo(text), 'moi/app-data');
+  for (const text of ['app-data', '', 'https://exemple.fr/moi/app-data', 'a/b/c']) assert.equal(parseRepo(text), null);
+});

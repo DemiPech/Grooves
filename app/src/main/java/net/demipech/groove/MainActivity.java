@@ -1,6 +1,7 @@
 package net.demipech.groove;
 
 import android.app.Activity;
+import android.content.ActivityNotFoundException;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Intent;
@@ -202,7 +203,17 @@ public class MainActivity extends Activity {
 
         @Override
         public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
-            return !APP_HOST.equals(request.getUrl().getHost());
+            Uri url = request.getUrl();
+            if (APP_HOST.equals(url.getHost())) return false;
+            // Un lien touche s'ouvre dans le navigateur, jamais dans l'app.
+            if (request.hasGesture() && "https".equals(url.getScheme())) {
+                try {
+                    startActivity(new Intent(Intent.ACTION_VIEW, url));
+                } catch (ActivityNotFoundException e) {
+                    // Pas de navigateur : rien a ouvrir.
+                }
+            }
+            return true;
         }
 
         private WebResourceResponse notFound() {

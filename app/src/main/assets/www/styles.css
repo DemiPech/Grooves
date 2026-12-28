@@ -586,6 +586,7 @@ main {
 /* --- Champs --- */
 
 input[type='text'],
+input[type='password'],
 input[type='search'],
 input[type='number'],
 textarea,
@@ -899,6 +900,22 @@ input[type='range'] {
   margin: 4px 0 0;
   color: var(--muted);
   font-size: 13px;
+}
+
+.actions + .hint {
+  margin-top: 14px;
+}
+
+.problem:empty {
+  display: none;
+}
+
+.problem {
+  color: var(--danger);
+}
+
+a {
+  color: var(--brass);
 }
 
 /* --- Bandeau --- */

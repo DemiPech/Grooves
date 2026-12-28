@@ -2,7 +2,7 @@
 
 Une app Android pour écrire, écouter, travailler et garder des grooves, dans l'esprit de
 [Groove Scribe](https://www.mikeslessons.com/groove) mais pensée pour le doigt. Elle
-fonctionne hors ligne et ne demande aucune permission.
+fonctionne hors ligne ; Internet ne sert qu'à la synchronisation, si on l'active.
 
 ## Installer sur le téléphone
 
@@ -50,11 +50,23 @@ La même app dans un navigateur : <https://demipech.github.io/Grooves/>. Elle s'
 Chrome ou Edge et marche hors ligne. Raccourcis clavier dans le menu ⋯ ; clic droit sur une
 case pour choisir la frappe.
 
-Les grooves restent dans le navigateur, à part de ceux du téléphone : pour les passer de l'un
-à l'autre, sauvegarder la bibliothèque dans un fichier et la restaurer.
-
 Le workflow publie le site sur la branche `gh-pages`, fabriquée par `tools/build_site.mjs` ;
 rien ne s'y modifie à la main. Dans *Settings > Pages* : *Deploy from a branch*, `gh-pages`, `/ (root)`.
+
+## Synchroniser
+
+*Mes grooves > ⋯ > Synchronisation* garde la bibliothèque dans un dépôt GitHub **privé**, commun
+à tous les appareils. Il faut son nom et une
+[clé d'accès](https://github.com/settings/personal-access-tokens/new?name=Synchro+de+mes+apps&contents=write)
+limitée à ce dépôt (*Only select repositories*, permission *Contents : Read and write*). La clé
+reste sur l'appareil.
+
+Pour chaque groove, le dernier changement gagne, suppressions comprises ; l'historique du dépôt
+garde les versions d'avant. Le brouillon en cours, les réglages et les volumes ne suivent pas.
+
+Le dépôt peut servir à plusieurs apps, chacune dans son dossier : ici `grooves/library.json`.
+Sans synchronisation, on passe les grooves d'un appareil à l'autre en sauvegardant la
+bibliothèque dans un fichier et en la restaurant.
 
 ## Code
 
@@ -69,6 +81,7 @@ LGPL, voir `js/vendor/LICENSE.txt`), dans `app/src/main/assets/www/js` :
 | `timing.js`, `player.js` | déroulement et lecture |
 | `sounds.js`, `kit.js` | sons de batterie |
 | `loop.js`, `mp3.js` | rendu d'un tour et MP3 sans coupure |
+| `sync.js` | synchronisation par GitHub |
 | `midi.js`, `store.js`, `bridge.js` | MIDI, fichiers, Android |
 | `ui/` | écrans |
 

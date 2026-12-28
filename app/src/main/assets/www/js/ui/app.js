@@ -9,6 +9,7 @@ import { detailsSheet, guard, hideLibrary, openFromText, saveCopy, saveGroove, s
 import { practiceSheet, setTempo, tempoSheet } from './practice.js';
 import { session, store } from './session.js';
 import { shareMenu } from './share.js';
+import { setupSync } from './sync.js';
 import { hasKeyboard, setupShortcuts, shortcutsSheet } from './shortcuts.js';
 
 const player = new Player();
@@ -184,6 +185,7 @@ window.__androidShared = () => {
   if (text) openFromText(text);
 };
 window.__androidShared();
+setupSync();
 loadKit(kitName());
 
 document.addEventListener('visibilitychange', () => {
