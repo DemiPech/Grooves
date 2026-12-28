@@ -318,3 +318,32 @@ test('djent : la boucle parfaite se referme sur 1 a 16 mesures', () => {
     }
   }
 });
+
+test('MIDI pour Superior Drummer 3 : notes, longueur exacte et fla qui boucle', () => {
+  const g = make({ tempo: 120 }, { hh: 'c---X---o---s-n-', s: 'f---O--g--------', k: 'o-----------x---' });
+  const midi = Buffer.from(grooveToMidi(g, 'sd3'));
+  const notes = [];
+  let at = 0;
+  let i = 22;
+  const number = () => {
+    let value = 0;
+    do value = value * 128 + (midi[i] & 127);
+    while (midi[i++] & 128);
+    return value;
+  };
+  while (i < midi.length) {
+    at += number();
+    if (midi[i] === 0xff) i += 3 + midi[i + 2];
+    else {
+      if (midi[i] === 0x99) notes.push([at, midi[i + 1], midi[i + 2]]);
+      i += 3;
+    }
+  }
+  assert.equal(at, 4 * 480);
+  const when = (note) => notes.filter((n) => n[1] === note).map((n) => n[0]);
+  assert.deepEqual([when(36), when(49), when(22), when(46), when(52), when(44)], [[0], [0], [480], [960], [1440], [1440]]);
+  // 32 ms a 120 : 31 tics avant le tour suivant.
+  assert.deepEqual(when(38), [0, 480, 840, 1920 - 31]);
+  assert.deepEqual([when(76), when(77)], [[], []]);
+  assert.ok(notes.every(([, , velocity]) => velocity > 0 && velocity < 128));
+});

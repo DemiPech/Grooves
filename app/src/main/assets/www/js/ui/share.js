@@ -1,11 +1,13 @@
 /** Partager et exporter : lien Groove Scribe, image, PDF, MIDI, sauvegarde. */
 import { grooveToUrl } from '../gs-url.js';
+import { RATE, renderLoop } from '../loop.js';
 import { grooveToMidi } from '../midi.js';
+import { loopToMp3 } from '../mp3.js';
 import { engrave } from '../notation.js';
 import * as bridge from '../bridge.js';
 import { $, openMenu, toast } from './dom.js';
 
-const fileName = (g, ext) => `${(g.title || 'groove').replace(/[\\/:*?"<>|\n]+/g, ' ').trim().slice(0, 60) || 'groove'}.${ext}`;
+const fileName = (g, ext, detail = '') => `${(g.title || 'groove').replace(/[\\/:*?"<>|\n]+/g, ' ').trim().slice(0, 60) || 'groove'}${detail}.${ext}`;
 
 async function toPng(g) {
   const SCALE = 2;
@@ -25,7 +27,24 @@ async function toPng(g) {
   return new Uint8Array(await blob.arrayBuffer());
 }
 
-export function shareMenu(g) {
+let mixing = false;
+async function saveMp3(g, player) {
+  if (mixing) return;
+  mixing = true;
+  toast('Préparation du MP3…');
+  try {
+    // Une copie : le groove peut etre modifie pendant le calcul.
+    const copy = structuredClone(g);
+    const mp3 = await loopToMp3(await renderLoop(copy, player), RATE);
+    bridge.saveDocument(fileName(copy, 'mp3', ` - ${copy.tempo} BPM`), 'audio/mpeg', mp3);
+  } catch {
+    toast("Le MP3 n'a pas pu être créé");
+  } finally {
+    mixing = false;
+  }
+}
+
+export function shareMenu(g, player) {
   const title = g.title || 'Groove';
   openMenu(`Partager « ${title} »`, [
     bridge.canShare() && ['Envoyer le lien', () => bridge.shareText(title, grooveToUrl(g)), { detail: "S'ouvre dans Groove Scribe ou dans cette app" }],
@@ -41,7 +60,9 @@ export function shareMenu(g) {
         toast("L'image n'a pas pu être créée");
       }
     }, { id: 'share-png', detail: 'PNG' }],
-    ['Fichier MIDI', () => bridge.saveDocument(fileName(g, 'mid'), 'audio/midi', grooveToMidi(g)), { id: 'share-midi' }],
+    ['MP3 à jouer en boucle', () => saveMp3(g, player), { id: 'share-mp3', detail: 'Sans coupure, avec le kit et les volumes de l’app' }],
+    ['MIDI pour Superior Drummer 3', () => bridge.saveDocument(fileName(g, 'mid', ` - ${g.tempo} BPM - SD3`), 'audio/midi', grooveToMidi(g, 'sd3')), { id: 'share-sd3' }],
+    ['MIDI standard', () => bridge.saveDocument(fileName(g, 'mid'), 'audio/midi', grooveToMidi(g)), { id: 'share-midi', detail: 'General MIDI, pour les autres logiciels' }],
   ]);
 }
 

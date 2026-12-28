@@ -21,6 +21,7 @@ par-dessus l'ancienne et garde les grooves.
 - **Appui long** sur une case : choisir une autre frappe pour elle seule.
 - **Toucher le nom d'une piste** : remplir, décaler, vider, régler le volume, couper le son.
 - **+** recopie la mesure affichée ; toucher la mesure active ouvre ses actions.
+- **La flèche** sous la partition la replie sur la ligne de la mesure affichée, ou la déplie.
 - **Pistes** affiche les toms et le doigté.
 - **Générer** propose une grosse caisse dans le style choisi (rock, métal, thrash, metalcore,
   hardcore, djent, death), accordée à la caisse claire, aux crashs et au tempo. Le curseur
@@ -37,7 +38,11 @@ mesure, accélération progressive, mesures muettes, swing, tempo tapé.
 - **Mes grooves** : recherche, tags, favoris, tri, écoute sans ouvrir. Le travail en cours
   survit à la fermeture de l'app même sans être enregistré.
 - Sauvegarde et restauration de toute la bibliothèque dans un fichier.
-- Import d'un lien Groove Scribe, collé ou partagé vers l'app ; export en lien, PDF, image, MIDI.
+- Import d'un lien Groove Scribe, collé ou partagé vers l'app ; export en lien, PDF, image.
+- **MP3 à jouer en boucle** : un tour exact, avec le kit, les volumes et les pistes coupées de
+  l'app. La résonance de la fin passe au début, et la jointure ne s'entend pas dans les
+  lecteurs qui suivent les repères « gapless » du MP3.
+- **MIDI pour Superior Drummer 3** (notes et vélocités du mapping d'origine) ou General MIDI.
 
 ## Sur ordinateur
 
@@ -53,7 +58,8 @@ rien ne s'y modifie à la main. Dans *Settings > Pages* : *Deploy from a branch*
 
 ## Code
 
-WebView et JavaScript sans dépendance, dans `app/src/main/assets/www/js` :
+WebView et JavaScript sans dépendance, hors l'encodeur MP3 ([LAME](https://lame.sourceforge.io),
+LGPL, voir `js/vendor/LICENSE.txt`), dans `app/src/main/assets/www/js` :
 
 | Fichier | Rôle |
 | --- | --- |
@@ -62,6 +68,7 @@ WebView et JavaScript sans dépendance, dans `app/src/main/assets/www/js` :
 | `notation.js` | gravure de la partition en SVG |
 | `timing.js`, `player.js` | déroulement et lecture |
 | `sounds.js`, `kit.js` | sons de batterie |
+| `loop.js`, `mp3.js` | rendu d'un tour et MP3 sans coupure |
 | `midi.js`, `store.js`, `bridge.js` | MIDI, fichiers, Android |
 | `ui/` | écrans |
 

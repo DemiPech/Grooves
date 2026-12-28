@@ -1,6 +1,6 @@
 /** Raccourcis clavier et bulles d'aide, pour l'usage sur ordinateur. */
 import { $, closeSheet, h, openSheet } from './dom.js';
-import { goToMeasure } from './editor.js';
+import { goToMeasure, toggleScore } from './editor.js';
 import { hideLibrary } from './library.js';
 import { setTempo } from './practice.js';
 import { session } from './session.js';
@@ -14,6 +14,7 @@ const SHORTCUTS = [
   ['↑ ↓', 'Tempo, de 1 en 1 (de 10 en 10 avec Maj)'],
   ['L', 'Répéter la mesure affichée'],
   ['M', 'Métronome'],
+  ['P', 'Replier ou déplier la partition'],
   ['G', 'Générer la grosse caisse'],
   ['Ctrl + Z', 'Annuler'],
   ['Ctrl + Y', 'Rétablir'],
@@ -41,6 +42,7 @@ const KEYS = {
   ArrowDown: tempo(-1),
   l: () => click('loop-btn'),
   m: () => click('metronome-btn'),
+  p: toggleScore,
   g: () => click('kick-btn'),
 };
 const CTRL_KEYS = {

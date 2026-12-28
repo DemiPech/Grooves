@@ -342,3 +342,70 @@ app('boucle parfaite : choisie, etendue a toutes les mesures, retenue', async (p
   assert.equal(await page.inputValue('#kick-family'), 'Boucle parfaite');
   assert.equal(await page.getAttribute('#kick-all', 'aria-pressed'), 'true');
 });
+
+app('partition repliee : la ligne de la mesure affichee, retenue au lancement', async (page) => {
+  const box = (selector) => page.locator(selector).boundingBox();
+  assert.equal(await page.isVisible('#score-fold'), false);
+  for (let i = 0; i < 3; i++) await page.click('#measure-add');
+  const open = await box('#score');
+  await page.click('#score-fold');
+  const shown = () => page.$$eval('#score .system:not([hidden]) .area', (areas) => areas.map((a) => +a.dataset.m));
+  const small = await box('#score');
+  assert.ok(small.height < open.height * 0.75, `${small.height} / ${open.height}`);
+  assert.ok((await shown()).includes(3) && !(await shown()).includes(0));
+  await page.click('[data-measure="0"]');
+  assert.ok((await shown()).includes(0) && !(await shown()).includes(3));
+  assert.equal((await box('#score')).height, small.height);
+  // La zone a toucher du bouton ne prend rien aux boutons du dessous.
+  await page.click('#lanes-btn', { position: { x: 30, y: 2 } });
+  await page.click('#sheet-close');
+  await page.reload();
+  await page.waitForSelector('.cell');
+  assert.equal(await page.getAttribute('#score-fold', 'aria-expanded'), 'false');
+  // Telephone couche : une ligne tient deja toute la place, le repli est mis de cote.
+  await page.setViewportSize({ width: 800, height: 380 });
+  await page.waitForSelector('#score-fold', { state: 'hidden' });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.click('#score-fold');
+  assert.equal((await shown()).length, 4);
+});
+
+app('MP3 : longueur au sample pres et jointure sans defaut', async (page) => {
+  await page.click('#measure-add');
+  await page.click(cell('hh', 0));
+  await page.click('#more-btn');
+  await page.click('#menu-share');
+  await page.click('#share-mp3');
+  await page.waitForFunction(() => window.__calls.some((c) => c[0] === 'saveDocument'));
+  const [[, name, mime]] = await calls(page, 'saveDocument');
+  assert.match(name, / - \d+ BPM\.mp3$/);
+  assert.equal(mime, 'audio/mpeg');
+  const result = await page.evaluate(async () => {
+    const [{ renderLoop, loopLength, RATE }, { loopToMp3 }, { fromPreset, PRESETS }, { Player }] = await Promise.all(
+      ['loop', 'mp3', 'presets', 'player'].map((file) => import(new URL(`js/${file}.js`, location.href))),
+    );
+    const player = new Player();
+    await player.load('metal');
+    const out = [];
+    for (const [title, tempo] of [['Rock ouvert en noires', 132], ['Blast beat', 187], ['Half-time shuffle', 77]]) {
+      const g = fromPreset(PRESETS.find((p) => p.title === title));
+      g.tempo = tempo;
+      const pcm = await renderLoop(g, player);
+      const mp3 = await loopToMp3(pcm, RATE);
+      const decoded = await new OfflineAudioContext(2, 1, RATE).decodeAudioData(mp3.slice().buffer);
+      const n = loopLength(g);
+      const error = (from, to) => {
+        let sum = 0;
+        for (let i = from; i < to; i++) sum += (decoded.getChannelData(0)[i] - pcm[0][i]) ** 2;
+        return Math.sqrt(sum / (to - from));
+      };
+      const level = Math.sqrt(pcm[0].reduce((sum, v) => sum + v * v, 0) / n);
+      out.push({ title, length: decoded.length, n, all: error(0, n) / level, edges: Math.max(error(0, 600), error(n - 600, n)) / level });
+    }
+    return out;
+  });
+  for (const r of result) {
+    assert.equal(r.length, r.n, JSON.stringify(r));
+    assert.ok(r.all < 0.05 && r.edges < 0.1, JSON.stringify(r));
+  }
+});

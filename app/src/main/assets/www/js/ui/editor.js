@@ -27,6 +27,37 @@ export function setFollowing(on) {
 // --- Partition ----------------------------------------------------------------
 
 let scoreKey = '';
+let engraved;
+// Telephone couche : la partition n'a deja que la place d'une ligne.
+const lying = matchMedia('(orientation: landscape) and (max-height: 520px)');
+const foldable = () => engraved.lines.length > 1 && !lying.matches;
+const folded = () => !!store.settings.scoreFolded && foldable();
+
+/** Repliee, la partition ne montre que la ligne de la mesure affichee. */
+function frameScore() {
+  const { width, height, lines } = engraved;
+  const svg = $('#score svg');
+  const line = folded() && lines.find(({ items }) => items.includes(session.measure));
+  // Hauteur de la plus grande ligne : la grille ne bouge pas quand on change de ligne.
+  const shown = line ? Math.max(...lines.map((l) => l.height)) + 4 : height;
+  svg.setAttribute('viewBox', `0 ${line ? line.y : 0} ${width} ${shown}`);
+  svg.setAttribute('height', shown);
+  svg.querySelectorAll('.system').forEach((system, i) => system.toggleAttribute('hidden', !!line && lines[i] !== line));
+  $('#score').classList.toggle('folded', !!line);
+  const button = $('#score-fold');
+  button.hidden = !foldable();
+  const label = line ? 'Déplier la partition' : 'Replier la partition';
+  if (button.getAttribute('aria-label') === label) return;
+  button.setAttribute('aria-label', label);
+  button.setAttribute('aria-expanded', String(!line));
+  button.innerHTML = icon(line ? 'unfold' : 'fold');
+}
+
+export function toggleScore() {
+  if (!foldable()) return;
+  store.saveSettings({ scoreFolded: !store.settings.scoreFolded });
+  markCurrentMeasure();
+}
 function renderScore() {
   const width = $('#score').clientWidth - 24;
   if (width <= 0) return;
@@ -35,21 +66,26 @@ function renderScore() {
     scoreKey = key;
     const score = $('#score');
     const work = $('#work');
-    const height = score.offsetHeight;
+    const top = work.offsetTop;
     const scroll = work.scrollTop;
-    score.innerHTML = engrave(session.groove, { width: width / 0.86 }).svg;
-    // Un accent ou une ligne de plus agrandit la partition : la grille reste sous le doigt.
+    engraved = engrave(session.groove, { width: width / 0.86 });
+    score.innerHTML = engraved.svg;
+    frameScore();
+    // Un accent, une ligne de plus ou la fleche qui apparait poussent la grille :
+    // elle doit rester sous le doigt.
     // Position absolue : en bout de course, le navigateur a deja recale la page.
-    work.scrollTop = scroll + score.offsetHeight - height;
+    work.scrollTop = scroll + work.offsetTop - top;
   }
   markCurrentMeasure();
 }
 
 function markCurrentMeasure({ scroll = true } = {}) {
+  if (!engraved) return;
+  frameScore();
   const score = $('#score');
   score.querySelectorAll('.area').forEach((a) => a.classList.toggle('current', +a.dataset.m === session.measure && session.groove.measures.length > 1));
   const area = score.querySelector('.area.current');
-  if (!area || !scroll) return;
+  if (!area || !scroll || folded()) return;
   const a = area.getBoundingClientRect();
   const s = score.getBoundingClientRect();
   if (a.top < s.top || a.bottom > s.bottom) score.scrollTop += a.top - s.top - (s.height - a.height) / 2;
@@ -523,6 +559,8 @@ export function renderEditor() {
 
 export function setupEditor(p) {
   player = p;
+  lying.onchange = () => markCurrentMeasure();
+  $('#score-fold').onclick = toggleScore;
   $('#signature-btn').onclick = signatureSheet;
   $('#division-btn').onclick = divisionSheet;
   $('#lanes-btn').onclick = lanesSheet;
